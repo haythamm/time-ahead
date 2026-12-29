@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Time Ahead</title>
+<meta name="claude:search" content="A live clock that shows the time 15 minutes from now, 30 minutes from now, and any number of minutes you type. A simple time calculator or minutes-from-now clock, laid out in two columns and three rows.">
+<style>
+:root{--bg:#e8eef2;--panel:#fff;--ink:#14263a;--line:#c5d2dc;--accent:#0b63c5;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1b27;--panel:#182a3b;--ink:#eaf2f8;--line:#2f475c;--accent:#7cc0ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1b27;--panel:#182a3b;--ink:#eaf2f8;--line:#2f475c;--accent:#7cc0ff;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:30rem;margin:0 auto;padding:2rem 1rem;text-align:center}
+#now{font-size:clamp(2.5rem,13vw,4.25rem);font-weight:700;margin:0 0 1.5rem}
+table{width:100%;border-collapse:collapse;background:var(--panel);table-layout:fixed}
+td{border:1px solid var(--line);padding:1rem .5rem;height:5rem;font-size:1.2rem}
+td+td{color:var(--accent);font-size:clamp(1.3rem,6vw,1.9rem);font-weight:600}
+input{width:5rem;font:inherit;text-align:center;padding:.35rem;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:6px}
+input:focus{outline:2px solid var(--accent)}
+small{display:block;font-size:.6em;font-weight:400;color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+<h1 id="now" aria-label="Current time">--:--</h1>
+<table>
+<tr><td>15 mins</td><td id="a"></td></tr>
+<tr><td>30 mins</td><td id="b"></td></tr>
+<tr><td><input id="mins" type="number" min="0" step="1" inputmode="numeric" aria-label="Minutes to add"> mins</td><td id="c"></td></tr>
+</table>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=d=>d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'});
+function later(now,m){
+  const d=new Date(now.getTime()+m*60000);
+  if(isNaN(d))return 'Too large';
+  const days=Math.round((new Date(d).setHours(0,0,0,0)-new Date(now).setHours(0,0,0,0))/86400000);
+  return fmt(d)+(days?'<small>'+(days===1?'tomorrow':days===-1?'yesterday':d.toLocaleDateString())+'</small>':'');
+}
+function tick(){
+  const now=new Date(), v=$('mins').value;
+  $('now').textContent=fmt(now);
+  $('a').innerHTML=later(now,15);
+  $('b').innerHTML=later(now,30);
+  $('c').innerHTML=v===''?'—':later(now,Number(v));
+}
+$('mins').addEventListener('input',tick);
+setInterval(tick,250);
+tick();
+</script>
+</body>
+</html>
